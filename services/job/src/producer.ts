@@ -16,45 +16,54 @@ export const connectKafka = async () => {
     await admin.connect();
 
     const topics = await admin.listTopics();
+
     if (!topics.includes("send-mail")) {
       await admin.createTopics({
         topics: [
-          { topic: "send-mail", numPartitions: 1, replicationFactor: 1 },
+          {
+            topic: "send-mail",
+            numPartitions: 1,
+            replicationFactor: 1,
+          },
         ],
       });
-      console.log("✅Kafka topic 'send-mail' created");
+      console.log("✅ Topic 'send-mail' created");
     }
 
     await admin.disconnect();
 
     producer = kafka.producer();
+
     await producer.connect();
 
-    console.log("✅Connected to Kafka successfully");
+    console.log("✅ connected to kafka producer");
   } catch (error) {
-    console.error("failed to connect to Kafka:", error);
+    console.log("Failed to connect to kafka", error);
   }
 };
 
 export const publishToTopic = async (topic: string, message: any) => {
   if (!producer) {
-    console.error("Kafka producer is not connected");
-
+    console.log("kafka producer is not initialized");
     return;
   }
+
   try {
     await producer.send({
-      topic,
-      messages: [{ value: JSON.stringify(message) }],
+      topic: topic,
+      messages: [
+        {
+          value: JSON.stringify(message),
+        },
+      ],
     });
-    console.log("✅Message published to Kafka topic:", topic);
   } catch (error) {
-    console.error("failed to publish message to Kafka:", error);
+    console.log("Failed to publish message to kafka", error);
   }
 };
 
 export const disconnectKafka = async () => {
   if (producer) {
-    await producer.disconnect();
+    producer.disconnect();
   }
 };

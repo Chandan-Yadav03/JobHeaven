@@ -6,44 +6,55 @@ import React, { FormEvent, useState } from "react";
 import toast from "react-hot-toast";
 import Cookies from "js-cookie";
 import { Label } from "@/components/ui/label";
-import { Mail, Lock, ArrowRight } from "lucide-react";
+import { ArrowRight, Lock, Mail } from "lucide-react";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import Link from "next/link";
 import Loading from "@/components/loading";
+
 const LoginPage = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [btnLoading, setBtnLoading] = useState(false);
-  const { isAuth, setUser, loading, setIsAuth } = useAppData();
+
+  const { isAuth, setUser, loading, setIsAuth, fetchApplications } =
+    useAppData();
+
   if (loading) return <Loading />;
+
   if (isAuth) return redirect("/");
+
   const submitHandler = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setBtnLoading(true);
 
+    setBtnLoading(true);
     try {
       const { data } = await axios.post(`${auth_service}/api/auth/login`, {
         email,
         password,
       });
+
       toast.success(data.message);
+
       Cookies.set("token", data.token, {
         expires: 15,
-        secure: true,
+        secure: false,
         path: "/",
       });
-      setUser(data.user);
+      setUser(data.userObject);
       setIsAuth(true);
+      fetchApplications();
     } catch (error: any) {
+      console.log(error);
       toast.error(error.response.data.message);
       setIsAuth(false);
     } finally {
       setBtnLoading(false);
     }
   };
+
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 py-1">
+    <div className="min-h-screen flex items-center justify-center px-4 py-12">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <h1 className="text-4xl font-bold mb-2">
@@ -70,6 +81,7 @@ const LoginPage = () => {
                 />
               </div>
             </div>
+
             <div className="space-y-2">
               <Label htmlFor="password" className="text-sm font-medium">
                 Password
@@ -87,27 +99,30 @@ const LoginPage = () => {
                 />
               </div>
             </div>
+
             <div className="flex items-center justify-end">
               <Link
                 href={"/forgot"}
-                className="text-sm text-blue-500 hover:underline transform-all"
+                className="text-sm text-blue-500 hover:underline transition-all"
               >
                 Forgot Password?
               </Link>
             </div>
+
             <Button disabled={btnLoading} className="w-full">
               {btnLoading ? "Signing in..." : "Sign In"}
               <ArrowRight size={18} />
             </Button>
           </form>
+
           <div className="mt-6 pt-6 border-t border-gray-400">
             <p className="text-center text-sm">
-              Dont't have an account?{" "}
+              Don't have an account?{" "}
               <Link
                 href={"/register"}
                 className="text-blue-500 font-medium hover:underline transition-all"
               >
-                Create a new Account
+                Create a new account?
               </Link>
             </p>
           </div>

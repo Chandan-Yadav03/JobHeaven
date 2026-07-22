@@ -1,5 +1,5 @@
 "use client";
-import CareerGuide from "@/components/career-guide";
+import CarrerGuide from "@/components/carrer-guide";
 import Hero from "@/components/hero";
 import Loading from "@/components/loading";
 import ResumeAnalyzer from "@/components/resume-analyser";
@@ -13,7 +13,7 @@ const Home = () => {
   return (
     <div>
       <Hero />
-      <CareerGuide />
+      <CarrerGuide />
       <ResumeAnalyzer />
     </div>
   );

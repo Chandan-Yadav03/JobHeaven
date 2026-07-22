@@ -1,4 +1,3 @@
-//store image and send to the cloudinary
 import multer from "multer";
 
 const storage = multer.memoryStorage();

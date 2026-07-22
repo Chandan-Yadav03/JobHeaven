@@ -1,12 +1,12 @@
-import Dataurioarser from "datauri/parser.js";
+import DataUriParser from "datauri/parser.js";
 import path from "path";
 
-const getbuffer = (file:any) => {
-    const parser = new Dataurioarser();
+const getBuffer = (file: any) => {
+  const parser = new DataUriParser();
 
-    const ext = path.extname(file.originalname).toString();
+  const extName = path.extname(file.originalname).toString();
 
-    return parser.format(ext, file.buffer);
-}
+  return parser.format(extName, file.buffer);
+};
 
-export default getbuffer;
+export default getBuffer;

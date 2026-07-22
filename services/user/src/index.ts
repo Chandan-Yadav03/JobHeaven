@@ -1,16 +1,18 @@
-import dotenv from "dotenv";
-dotenv.config();
-
 import express from "express";
-import userRoutes from "./routes/user";
+import dotenv from "dotenv";
+import userRoutes from "./routes/user.js";
 import cors from "cors";
 
+dotenv.config();
+
 const app = express();
-app.use(express.json());
 app.use(cors());
+app.use(express.json());
 
 app.use("/api/user", userRoutes);
 
 app.listen(process.env.PORT, () => {
-  console.log(`Server is running on port ${process.env.PORT}`);
+  console.log(
+    `User service is running on http://localhost:${process.env.PORT}`
+  );
 });

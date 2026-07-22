@@ -2,18 +2,25 @@ import app from "./app.js";
 import dotenv from "dotenv";
 import { sql } from "./utils/db.js";
 import { connectKafka } from "./producer.js";
+
 dotenv.config();
+
 connectKafka();
+
 async function initDB() {
   try {
-    await sql`DO $$
-     BEGIN
-    IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname='job_type') THEN CREATE TYPE job_type AS ENUM ('Full-time', 'Part-time','Contract', 'Internship');
-    END IF;
-    IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname='work_location') THEN CREATE TYPE work_location AS ENUM ('On-site', 'Remote','Hybrid');
-    END IF;
-     IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname='application_status') THEN CREATE TYPE application_status AS ENUM ('Submitted', 'Rejected','Hired');
-    END IF;
+    await sql`
+    DO $$
+    BEGIN
+        IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'job_type') THEN 
+        CREATE TYPE job_type AS ENUM ('Full-time', 'Part-time', 'Contract', 'Internship');
+        END IF;
+        IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'work_location') THEN 
+        CREATE TYPE work_location AS ENUM ('On-site', 'Remote', 'Hybrid');
+        END IF;
+        IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'application_status') THEN 
+        CREATE TYPE application_status AS ENUM ('Submitted', 'Rejected', 'Hired');
+        END IF;
     END$$;
     `;
 
@@ -41,12 +48,12 @@ async function initDB() {
     openings NUMERIC(3,1) NOT NULL,
     role VARCHAR(255) NOT NULL,
     work_location work_location NOT NULL,
-    company_id INTEGER NOT NULL REFERENCES companies (company_id) ON DELETE CASCADE,
-    posted_by_recruiter_id INTEGER NOT NULL,
+    company_id INTEGER NOT NULL REFERENCES companies(company_id) ON DELETE CASCADE,
+    posted_by_recuriter_id INTEGER NOT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     is_active BOOLEAN DEFAULT true
-  )
-`;
+    )
+    `;
 
     await sql`
     CREATE TABLE IF NOT EXISTS applications(
@@ -61,18 +68,20 @@ async function initDB() {
     UNIQUE (job_id, applicant_id)
     )
     `;
+
     console.log(
-      "Job service database tables checked and created successfully ",
+      "Job service database tables checked and created successfully."
     );
   } catch (error) {
     console.log("Error while creating tables", error);
     process.exit(1);
   }
 }
+
 initDB().then(() => {
   app.listen(process.env.PORT, () => {
     console.log(
-      `Job service is running on http://localhost:${process.env.PORT}`,
+      `Job service is running on http://localhost:${process.env.PORT}`
     );
   });
 });

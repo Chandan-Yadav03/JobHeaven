@@ -1,19 +1,18 @@
 "use client";
 import { CareerGuideResponse } from "@/type";
+import axios from "axios";
 import {
   ArrowRight,
   BookOpen,
   Briefcase,
   Lightbulb,
-  Loader,
+  Loader2,
   Sparkles,
   Target,
   TrendingUp,
   X,
 } from "lucide-react";
-import { useServerInsertedHTML } from "next/navigation";
 import React, { useState } from "react";
-import axios from "axios";
 import {
   Dialog,
   DialogContent,
@@ -28,29 +27,33 @@ import { Input } from "./ui/input";
 import { utils_service } from "@/context/AppContext";
 import toast from "react-hot-toast";
 
-const CareerGuide = () => {
+const CarrerGuide = () => {
   const [open, setOpen] = useState(false);
   const [skills, setSkills] = useState<string[]>([]);
   const [currentSkill, setCurrentSkill] = useState("");
   const [loading, setLoading] = useState(false);
   const [response, setResponse] = useState<CareerGuideResponse | null>(null);
+
   const addSkill = () => {
     if (currentSkill.trim() && !skills.includes(currentSkill.trim())) {
       setSkills([...skills, currentSkill.trim()]);
       setCurrentSkill("");
     }
   };
+
   const removeSkill = (skillToRemove: string) => {
     setSkills(skills.filter((s) => s !== skillToRemove));
   };
+
   const handleKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "Enter") {
       addSkill();
     }
   };
-  const getCareerGuidance = async () => {
+
+  const getCarrerGuidance = async () => {
     if (skills.length === 0) {
-      toast.error("Please add at leat one skill");
+      toast.error("Please add at least on skill");
       return;
     }
     setLoading(true);
@@ -58,8 +61,9 @@ const CareerGuide = () => {
       const { data } = await axios.post(`${utils_service}/api/utils/career`, {
         skills: skills,
       });
+
       setResponse(data);
-      toast.success("Career guidance generated");
+      toast.success("Carrer guidence generated");
     } catch (error: any) {
       toast.error(error.response.data.message);
     } finally {
@@ -73,31 +77,32 @@ const CareerGuide = () => {
     setResponse(null);
     setOpen(false);
   };
-  console.log(skills);
   return (
     <div className="max-w-7xl mx-auto px-4 py-16">
       <div className="text-center mb-12">
         <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border bg-blue-50 dark:bg-blue-950 mb-4">
           <Sparkles size={16} className="text-blue-600" />
           <span className="text-sm font-medium">
-            AI-Powered Career Guidance
+            AI-Powered Carrer Guidence
           </span>
         </div>
         <h2 className="text-3xl md:text-4xl font-bold mb-4">
-          Discover Your Career Path
+          Discover Your Carrer Path
         </h2>
         <p className="text-lg opacity-70 max-w-2xl mx-auto mb-8">
-          Get personalised job recommendations and learnings roadmaps based on
+          Get personalized job recomendations and learnings roadmaps based on
           your skills.
         </p>
+
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
             <Button size={"lg"} className="gap-2 h-12 px-8">
               <Sparkles size={18} />
-              Get Career Guidance
+              Get Carrer Guidence
               <ArrowRight size={18} />
             </Button>
           </DialogTrigger>
+
           <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
             {!response ? (
               <>
@@ -107,10 +112,11 @@ const CareerGuide = () => {
                     Tell us about your skills
                   </DialogTitle>
                   <DialogDescription>
-                    Add your technical skills to receive personalized career
-                    recommendations
+                    Add your technical skills to recieve personalized carrer
+                    recomendations
                   </DialogDescription>
                 </DialogHeader>
+
                 <div className="space-y-4 py-4">
                   <div className="space-y-2">
                     <Label htmlFor="skill">Add Skills</Label>
@@ -128,6 +134,7 @@ const CareerGuide = () => {
                       </Button>
                     </div>
                   </div>
+
                   {skills.length > 0 && (
                     <div className="space-y-2">
                       <Label>Your Skills ({skills.length})</Label>
@@ -140,7 +147,7 @@ const CareerGuide = () => {
                             <span className="text-sm font-medium">{s}</span>
                             <button
                               onClick={() => removeSkill(s)}
-                              className="h-5 w-5 rounded-full bg-red-500 text-white flex in-checked:justify-center"
+                              className="h-5 w-5 rounded-full bg-red-500 text-white flex in-checked: justify-center"
                             >
                               <X size={13} />
                             </button>
@@ -149,20 +156,20 @@ const CareerGuide = () => {
                       </div>
                     </div>
                   )}
+
                   <Button
-                    onClick={getCareerGuidance}
+                    onClick={getCarrerGuidance}
                     disabled={loading || skills.length === 0}
                     className="w-full h-11 gap-2"
                   >
                     {loading ? (
                       <>
-                        <Loader size={18} className="animate-spin" />
-                        Analysing Your Skills...
+                        <Loader2 size={18} className="animate-spin" /> Analyzing
+                        Your skills...
                       </>
                     ) : (
                       <>
-                        <Sparkles size={18} />
-                        Generate Career Guidance
+                        <Sparkles size={18} /> Generate Carrer Guidence
                       </>
                     )}
                   </Button>
@@ -173,11 +180,12 @@ const CareerGuide = () => {
                 <DialogHeader>
                   <DialogTitle className="text-2xl flex items-center gap-2">
                     <Target className="text-blue-600" />
-                    Your Personalized Career Guide
+                    Your Personlized Carrer Guide
                   </DialogTitle>
                 </DialogHeader>
-                {/* summary*/}
+
                 <div className="space-y-6 py-4">
+                  {/* summary */}
                   <div className="p-4 rounded-lg bg-blue-50 dark:bg-blue-950/30 border border-b-blue-200 dark:border-b-blue-800">
                     <div className="flex items-start gap-3">
                       <Lightbulb
@@ -185,18 +193,19 @@ const CareerGuide = () => {
                         size={20}
                       />
                       <div>
-                        <h3 className="font-semibold mb-2">Career Summary</h3>
+                        <h3 className="font-semibold mb-2">Carrer Summary</h3>
                         <p className="text-sm leading-relaxed opacity-90">
                           {response.summary}
                         </p>
                       </div>
                     </div>
                   </div>
+
+                  {/* job options */}
                   <div>
-                    {/*job options*/}
-                    <h3 className="text-lg font-semibold mb-3 flext-items-center gap-2">
+                    <h3 className="text-lg font-semibold mb-3 flex items-center gap-2">
                       <Briefcase size={20} className="text-blue-600" />
-                      Recommended Career Paths
+                      Recomended Carrer Paths
                     </h3>
                     <div className="space-y-3">
                       {response.jobOptions.map((job, index) => (
@@ -207,6 +216,7 @@ const CareerGuide = () => {
                           <h4 className="font-semibold text-base mb-2">
                             {job.title}
                           </h4>
+
                           <div className="space-y-2 text-sm">
                             <div>
                               <span className="font-medium opacity-70">
@@ -217,7 +227,7 @@ const CareerGuide = () => {
                               </span>
                             </div>
                             <span className="font-medium opacity-70">
-                              Why This Role:
+                              Why this Role:
                             </span>
                             <span className="opacity-80">{job.why}</span>
                           </div>
@@ -225,11 +235,12 @@ const CareerGuide = () => {
                       ))}
                     </div>
                   </div>
-                  {/*Skills to learn*/}
+
+                  {/* Skills to learn */}
                   <div>
-                    <h3 className="text-lg font-semibold mb-3 flext items-center gap-2">
+                    <h3 className="text-lg font-semibold mb-3 flex items-center gap-2">
                       <TrendingUp size={20} className="text-blue-600" />
-                      Skills to Enhance Your Career
+                      Skills to Enhance Your Carrer
                     </h3>
                     <div className="space-y-4">
                       {response.skillsToLearn.map((category, index) => (
@@ -246,12 +257,14 @@ const CareerGuide = () => {
                                 <p className="font-medium mb-1">
                                   {skill.title}
                                 </p>
+
                                 <p className="text-xs opacity-70 mb-1">
-                                  <span className="font-medium">Why:</span>
+                                  <span className="font-medium">Why: </span>
                                   {skill.why}
                                 </p>
+
                                 <p className="text-xs opacity-70 mb-1">
-                                  <span className="font-medium">How:</span>
+                                  <span className="font-medium">How: </span>
                                   {skill.how}
                                 </p>
                               </div>
@@ -261,12 +274,14 @@ const CareerGuide = () => {
                       ))}
                     </div>
                   </div>
-                  {/*Learning approach*/}
+
+                  {/* Learning approch */}
                   <div className="p-4 rounded-lg border bg-blue-950/20 dark:bg-red-950/20">
                     <h3 className="text-lg font-semibold mb-3 flex items-center gap-2">
                       <BookOpen size={20} className="text-blue-600" />
                       {response?.learningApproach?.title}
                     </h3>
+
                     <ul className="space-y-2">
                       {response?.learningApproach?.points?.map(
                         (point, index) => (
@@ -280,16 +295,17 @@ const CareerGuide = () => {
                               dangerouslySetInnerHTML={{ __html: point }}
                             />
                           </li>
-                        ),
+                        )
                       )}
                     </ul>
                   </div>
+
                   <Button
                     onClick={resetDialog}
                     variant={"outline"}
                     className="w-full"
                   >
-                    Start new Analysis
+                    Start New Analysis
                   </Button>
                 </div>
               </>
@@ -301,4 +317,4 @@ const CareerGuide = () => {
   );
 };
 
-export default CareerGuide;
+export default CarrerGuide;
